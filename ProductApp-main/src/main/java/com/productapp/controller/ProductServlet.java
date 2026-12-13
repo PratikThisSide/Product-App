@@ -10,78 +10,66 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.productapp.model.Product;
 import com.productapp.service.ProductService;
+import com.productapp.util.ProductInput;
 
 @WebServlet("/product")
 public class ProductServlet extends HttpServlet {
+    private static final long serialVersionUID = 1L;
+    private final ProductService service = new ProductService();
 
-	private static final long serialVersionUID = 1L;
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String action = request.getParameter("action");
+        if ("edit".equals(action)) {
+            try {
+                int id = ProductInput.positiveId(request.getParameter("id"));
+                Product product = service.getProductById(id);
+                if (product == null) {
+                    response.sendError(HttpServletResponse.SC_NOT_FOUND);
+                    return;
+                }
+                request.setAttribute("product", product);
+            } catch (IllegalArgumentException ex) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+        }
 
-	ProductService service = new ProductService();
+        request.setAttribute("products", service.getAllProducts());
+        request.getRequestDispatcher("index.jsp").forward(request, response);
+    }
 
-	@Override
-	protected void doGet(HttpServletRequest request, HttpServletResponse response)
-			throws ServletException, IOException {
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        if ("delete".equals(request.getParameter("action"))) {
+            try {
+                service.deleteProduct(ProductInput.positiveId(request.getParameter("productId")));
+                response.sendRedirect("product");
+            } catch (IllegalArgumentException ex) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            }
+            return;
+        }
 
-		String action = request.getParameter("action");
+        try {
+            String name = ProductInput.requiredName(request.getParameter("productName"));
+            double price = ProductInput.positivePrice(request.getParameter("price"));
+            String idValue = request.getParameter("productId");
 
-		if ("delete".equals(action)) {
-
-			int id = Integer.parseInt(request.getParameter("id"));
-
-			service.deleteProduct(id);
-
-			response.sendRedirect("product");
-
-			return;
-		}
-
-		if ("edit".equals(action)) {
-
-			int id = Integer.parseInt(request.getParameter("id"));
-
-			Product product = service.getProductById(id);
-
-			request.setAttribute("product"	, product);
-		}
-
-		request.setAttribute("products", service.getAllProducts());
-
-		request.getRequestDispatcher("index.jsp").forward(request, response);
-	}
-
-	@Override
-	protected void doPost(HttpServletRequest request, HttpServletResponse response)
-			throws ServletException, IOException {
-
-		String id = request.getParameter("productId");
-
-		String name = request.getParameter("productName");
-
-		double price = Double.parseDouble(request.getParameter("price"));
-
-		if (id != null && !id.isEmpty()) {
-
-			Product p = new Product();
-
-			p.setProductId(Integer.parseInt(id));
-			
-			p.setProductName(name);
-
-			p.setPrice(price);
-
-			service.updateProduct(p);
-
-		} else {
-
-			Product p = new Product();
-
-			p.setProductName(name);
-
-			p.setPrice(price);
-
-			service.addProduct(p);
-		}
-
-		response.sendRedirect("product");
-	}
+            Product product = new Product();
+            product.setProductName(name);
+            product.setPrice(price);
+            if (idValue == null || idValue.trim().isEmpty()) {
+                service.addProduct(product);
+            } else {
+                product.setProductId(ProductInput.positiveId(idValue));
+                service.updateProduct(product);
+            }
+            response.sendRedirect("product");
+        } catch (IllegalArgumentException ex) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+        }
+    }
 }

@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="com.productapp.model.Product, java.util.List"%>
+<%@ page import="com.productapp.model.Product, com.productapp.util.HtmlEscaper, java.util.List"%>
 <%
     Product product = (Product) request.getAttribute("product");
     List<Product> products = (List<Product>) request.getAttribute("products");
@@ -37,7 +37,7 @@
 					<div class="mb-3">
 					<label class="form-label">Product Name</label>
 					<input type="text" class="form-control" name="productName"
-						value="<%=productName%>" required>
+						value="<%=HtmlEscaper.escape(productName)%>" required>
 					</div>
 
 					<div class="mb-3">
@@ -80,13 +80,17 @@
 						%>
 						<tr>
 							<td><%=p.getProductId()%></td>
-							<td><%=p.getProductName()%></td>
+							<td><%=HtmlEscaper.escape(p.getProductName())%></td>
 							<td>&#8377; <%=p.getPrice()%></td>
 							<td><a href="product?action=edit&id=<%=p.getProductId()%>"
-								class="btn btn-warning btn-sm">Edit</a> <a
-								href="product?action=delete&id=<%=p.getProductId()%>"
-								class="btn btn-danger btn-sm"
-								onclick="return confirm('Delete this product?')">Delete</a></td>
+								class="btn btn-warning btn-sm">Edit</a>
+								<form action="product" method="post" class="d-inline"
+									onsubmit="return confirm('Delete this product?')">
+									<input type="hidden" name="action" value="delete">
+									<input type="hidden" name="productId" value="<%=p.getProductId()%>">
+									<button type="submit" class="btn btn-danger btn-sm">Delete</button>
+								</form>
+							</td>
 						</tr>
 						<%
 						}

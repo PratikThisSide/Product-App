@@ -87,13 +87,7 @@ CREATE TABLE product (
 
 ## ⚙️ Database Configuration
 
-Update your database credentials in `DBConnection.java`:
-
-```java
-private static final String URL = "jdbc:mysql://localhost:3306/product";
-private static final String USER = "root";
-private static final String PASSWORD = "your_password";
-```
+Configure `DB_URL` (optional), `DB_USER`, and `DB_PASSWORD` in the environment used to start Tomcat. The default URL is `jdbc:mysql://localhost:3306/product` and the default user is `root`. Keep credentials outside the source tree.
 
 ---
 
@@ -150,7 +144,7 @@ The servlet retrieves the selected product, pre-fills the form, and includes a h
 Selecting **Delete** sends:
 
 ```
-GET /product?action=delete&id={productId}
+POST /product with action=delete and productId={productId}
 ```
 
 The servlet removes the corresponding record from the database and redirects the user back to the updated product list.

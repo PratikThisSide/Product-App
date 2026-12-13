@@ -2,30 +2,18 @@ package com.productapp.util;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.SQLException;
 
 public class DBConnection {
+    private static final String DEFAULT_URL = "jdbc:mysql://localhost:3306/product";
 
-	private static final String URL = "jdbc:mysql://localhost:3306/product";
+    private DBConnection() {
+    }
 
-	private static final String USER = "root";
-
-	private static final String PASSWORD = "india@123@#!";
-
-	public static Connection getConnection() {
-
-		Connection con = null;
-		
-		try {
-
-			Class.forName("com.mysql.cj.jdbc.Driver");
-
-			con = DriverManager.getConnection(URL, USER, PASSWORD);
-
-		} catch (Exception e) {
-
-			e.printStackTrace();
-		}
-
-		return con;
-	}
+    public static Connection getConnection() throws SQLException {
+        String url = System.getenv().getOrDefault("DB_URL", DEFAULT_URL);
+        String user = System.getenv().getOrDefault("DB_USER", "root");
+        String password = System.getenv().getOrDefault("DB_PASSWORD", "");
+        return DriverManager.getConnection(url, user, password);
+    }
 }
