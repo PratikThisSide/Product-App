@@ -7,7 +7,7 @@
     boolean isEdit      = (product != null);
     String  productId   = isEdit ? String.valueOf(product.getProductId())   : "";
     String  productName = isEdit ? product.getProductName()                  : "";
-    String  price       = isEdit ? String.valueOf(product.getPrice())        : "";
+    String  price       = isEdit ? product.getPrice().toPlainString()        : "";
     String  formTitle   = isEdit ? "Edit Product"   : "Add Product";
     String  submitLabel = isEdit ? "Update Product" : "Save Product";
 %>
@@ -42,7 +42,7 @@
 
 					<div class="mb-3">
 					<label class="form-label">Price</label>
-					<input type="number" step="0.01" class="form-control" name="price"
+					<input type="number" min="0.01" max="99999999.99" step="0.01" class="form-control" name="price"
 						value="<%=price%>" required>
 					</div>
 
@@ -81,7 +81,7 @@
 						<tr>
 							<td><%=p.getProductId()%></td>
 							<td><%=HtmlEscaper.escape(p.getProductName())%></td>
-							<td>&#8377; <%=p.getPrice()%></td>
+							<td>&#8377; <%=p.getPrice().toPlainString()%></td>
 							<td><a href="product?action=edit&id=<%=p.getProductId()%>"
 								class="btn btn-warning btn-sm">Edit</a>
 								<form action="product" method="post" class="d-inline"

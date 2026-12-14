@@ -16,7 +16,7 @@ public class ProductDAO {
         try (Connection connection = DBConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, product.getProductName());
-            statement.setDouble(2, product.getPrice());
+            statement.setBigDecimal(2, product.getPrice());
             return statement.executeUpdate() > 0;
         } catch (SQLException ex) {
             throw new IllegalStateException("Unable to add product", ex);
@@ -56,7 +56,7 @@ public class ProductDAO {
         try (Connection connection = DBConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, product.getProductName());
-            statement.setDouble(2, product.getPrice());
+            statement.setBigDecimal(2, product.getPrice());
             statement.setInt(3, product.getProductId());
             return statement.executeUpdate() > 0;
         } catch (SQLException ex) {
@@ -76,6 +76,6 @@ public class ProductDAO {
     }
 
     private Product readProduct(ResultSet result) throws SQLException {
-        return new Product(result.getInt("product_id"), result.getString("product_name"), result.getDouble("price"));
+        return new Product(result.getInt("product_id"), result.getString("product_name"), result.getBigDecimal("price"));
     }
 }

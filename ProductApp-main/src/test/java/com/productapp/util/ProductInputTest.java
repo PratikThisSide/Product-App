@@ -15,8 +15,9 @@ class ProductInputTest {
 
     @Test
     void acceptsValidPositivePricesAndRejectsInvalidAmounts() {
-        assertEquals(12.5, ProductInput.positivePrice("12.50"));
-        assertEquals(0.01, ProductInput.positivePrice("0.010"));
+        assertEquals(new java.math.BigDecimal("12.50"), ProductInput.positivePrice("12.50"));
+        assertEquals(new java.math.BigDecimal("0.01"), ProductInput.positivePrice("0.010"));
+        assertEquals(new java.math.BigDecimal("0.10"), ProductInput.positivePrice("0.10"));
         assertThrows(IllegalArgumentException.class, () -> ProductInput.positivePrice("0"));
         assertThrows(IllegalArgumentException.class, () -> ProductInput.positivePrice("-1.00"));
         assertThrows(IllegalArgumentException.class, () -> ProductInput.positivePrice("1.001"));

@@ -20,7 +20,7 @@ public final class ProductInput {
         return name;
     }
 
-    public static double positivePrice(String value) {
+    public static BigDecimal positivePrice(String value) {
         if (value == null || value.trim().isEmpty()) {
             throw new IllegalArgumentException("Price is required");
         }
@@ -29,7 +29,7 @@ public final class ProductInput {
             if (price.signum() <= 0 || price.compareTo(MAX_PRICE) > 0) {
                 throw new IllegalArgumentException("Price must be between 0.01 and 99999999.99");
             }
-            return price.doubleValue();
+            return price;
         } catch (NumberFormatException | ArithmeticException ex) {
             throw new IllegalArgumentException("Price must be a valid amount with at most two decimal places", ex);
         }
