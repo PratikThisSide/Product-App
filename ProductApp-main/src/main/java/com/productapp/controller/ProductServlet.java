@@ -1,6 +1,7 @@
 package com.productapp.controller;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -55,7 +56,7 @@ public class ProductServlet extends HttpServlet {
 
         try {
             String name = ProductInput.requiredName(request.getParameter("productName"));
-            double price = ProductInput.positivePrice(request.getParameter("price"));
+            BigDecimal price = ProductInput.positivePrice(request.getParameter("price"));
             String idValue = request.getParameter("productId");
 
             Product product = new Product();
